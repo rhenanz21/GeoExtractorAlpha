@@ -1,0 +1,56 @@
+// ==============================================================================
+// Geo Extractor Alpha v0.4 - High Pass Processor (ZBrush 2025)
+// Workflow: GrabDoc -> export TIFF -> external High Pass EXE -> import processed TIFF
+// Keep this TXT and GeoExtractorAlpha.exe in the same folder.
+// This prototype uses two steps: Process Alpha, then Import Processed Alpha.
+// ==============================================================================
+
+[ISubPalette, "ZPlugin:Geo Extractor Alpha HP"]
+
+[VarDef, GEAHP_Input, ""]
+[VarDef, GEAHP_Output, ""]
+[VarDef, GEAHP_Exe, ""]
+
+[RoutineDef, GEAHP_SetPaths,
+    [VarSet, GEAHP_Input, [FileNameResolvePath, "GeoExtractor_Input.tif"]]
+    [VarSet, GEAHP_Output, [FileNameResolvePath, "GeoExtractor_HighPass.tif"]]
+    [VarSet, GEAHP_Exe, [FileNameResolvePath, "GeoExtractorAlpha.exe"]]
+]
+
+[IButton, "ZPlugin:Geo Extractor Alpha HP:1 - Capture + Process",
+    "GrabDoc, exporta o Alpha como TIFF e executa High Pass externo. Depois clique em Import Processed Alpha.",
+    [RoutineCall, GEAHP_SetPaths]
+    [If, [IExists, "Tool:Geometry"],
+        [If, [IGet, "Transform:Edit"] == 0,
+            [IPress, "Transform:Edit"]
+        ]
+        [IPress, "Alpha:GrabDoc"]
+        [If, [FileExists, [Var, GEAHP_Exe]],
+            [FileNameSetNext, [Var, GEAHP_Input]]
+            [IPress, "Alpha:Export"]
+            [ShellExecute, [StrMerge, "cmd /c start """" """, [Var, GEAHP_Exe], """ """, [Var, GEAHP_Input], """ """, [Var, GEAHP_Output], """"]]
+            [Note, "High Pass iniciado. Aguarde a janela do processador concluir; depois clique em Import Processed Alpha."]
+        ,
+            [Note, "GeoExtractorAlpha.exe nao encontrado. Coloque o EXE na mesma pasta deste ZScript.",,2]
+        ]
+    ,
+        [Note, "Selecione uma malha 3D e entre em Edit mode.",,2]
+    ]
+]
+
+[IButton, "ZPlugin:Geo Extractor Alpha HP:2 - Import Processed Alpha",
+    "Importa o TIFF processado como novo Alpha no ZBrush.",
+    [RoutineCall, GEAHP_SetPaths]
+    [If, [FileExists, [Var, GEAHP_Output]],
+        [FileNameSetNext, [Var, GEAHP_Output]]
+        [IPress, "Alpha:Import"]
+        [IPress, "Brush:Standard"]
+        [IPress, "Stroke:DragRect"]
+        [ISet, "Draw:Focal Shift", 0]
+        [ISet, "Draw:ZIntensity", 15]
+        [IPress, "Draw:Zadd"]
+        [NoteBar, "Alpha High Pass importado. Focal 0 | ZIntensity 15"]
+    ,
+        [Note, "Arquivo processado nao encontrado. Execute primeiro Capture + Process.",,2]
+    ]
+]

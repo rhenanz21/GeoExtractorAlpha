@@ -1,0 +1,29 @@
+name: Build Geo Extractor Alpha Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pyinstaller pillow numpy
+      - name: Build standalone EXE
+        run: pyinstaller --noconfirm --clean --onefile --console --name GeoExtractorAlpha GeoExtractorAlpha.py
+      - name: Assemble ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\GeoExtractorAlpha | Out-Null
+          Copy-Item GeoExtractorAlpha_ZBrush2025.txt dist\GeoExtractorAlpha\
+          Copy-Item dist\GeoExtractorAlpha.exe dist\GeoExtractorAlpha\
+          Copy-Item LEIA-ME.txt dist\GeoExtractorAlpha\
+          Compress-Archive -Path dist\GeoExtractorAlpha -DestinationPath GeoExtractorAlpha_v0_4.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeoExtractorAlpha-v0.4-Windows
+          path: GeoExtractorAlpha_v0_4.zip

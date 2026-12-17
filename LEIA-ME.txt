@@ -1,0 +1,51 @@
+GEO EXTRACTOR ALPHA v0.4 — HIGH PASS TEST
+ZBrush 2025 / Windows
+
+WHAT THIS VERSION TESTS
+- GrabDoc capture inside ZBrush.
+- Export the captured Alpha to a fixed TIFF file.
+- External High Pass processing (subtract blurred low-frequency image).
+- Preserve positive and negative detail around neutral 16-bit gray.
+- Soft clipping to limit extreme peaks and avoid harsh clumping.
+- Import the processed TIFF back into ZBrush.
+
+IMPORTANT
+This is a two-step prototype, not yet a seamless one-click round trip.
+ZScript starts the external processor. After the processor finishes, click
+"2 - Import Processed Alpha" in the ZBrush palette.
+
+BUILD THE WINDOWS EXE
+The ZIP source package does not contain a Windows EXE because it was authored
+in a Linux environment. Build it on GitHub Actions:
+1. Create a private GitHub repository.
+2. Upload all contents of this package, including the hidden .github folder.
+3. Open Actions.
+4. Run "Build Geo Extractor Alpha Windows EXE".
+5. Download artifact "GeoExtractorAlpha-v0.4-Windows".
+6. Extract GeoExtractorAlpha.exe and GeoExtractorAlpha_ZBrush2025.txt into the
+   same folder. Load the TXT in ZBrush using ZScript > Load.
+
+TEST
+1. Select a 3D mesh and enter Edit mode.
+2. Click "1 - Capture + Process".
+3. In the Alpha Export dialog, if it appears, accept the preset filename
+   GeoExtractor_Input.tif. If export dialog does not accept the preset,
+   choose that exact path/name manually.
+4. Wait for the processor window to report completion.
+5. Click "2 - Import Processed Alpha".
+6. Test with Focal Shift 0 and ZIntensity 15 first.
+
+PROCESSING DEFAULTS
+- Gaussian blur radius: 12 px
+- Detail gain: 2.5
+- Noise threshold: 1.5
+- Soft clip: 42
+The processor uses a 16-bit TIFF output centered around 32768 (neutral gray).
+
+LIMITATIONS / NEXT ITERATION
+- Confirm ZBrush 2025's Alpha Export dialog honors FileNameSetNext for TIFF on
+  the user's installation. If not, we will adapt the export command.
+- This prototype has no sliders yet; parameters are safe initial defaults in
+  the Python source.
+- Screen/GrabDoc lighting and shadows remain part of the captured image. High
+  Pass reduces broad shading but cannot perfectly infer true surface depth.
